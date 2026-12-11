@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { API_URL } from '@/config';
+import { fetchApi } from '@/utils/apiFetch';
 import { siteData } from '@/data/siteData';
 
 interface Props {
@@ -9,17 +9,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
 
-    let blog: any = null;
-    try {
-        // Try to fetch from API first
-        const res = await fetch(`${API_URL}/blogs/slug/${slug}`, { next: { revalidate: 60 } });
-        const data = await res.json();
-        if (data.success && data.data) {
-            blog = Array.isArray(data.data) ? data.data[0] : data.data;
-        }
-    } catch (err) {
-        console.error('Metadata fetch error:', err);
-    }
+    // Try to fetch from API first
+    const data = await fetchApi(`/blogs/slug/${slug}`);
+    let blog: any = Array.isArray(data) ? data[0] : data;
 
     // Fallback to siteData if not found in DB
     if (!blog) {

@@ -14,18 +14,16 @@ const dancingScript = Dancing_Script({
   variable: "--font-writing",
 });
 
-import { API_URL, getImageUrl } from "@/config";
+import { getImageUrl } from "@/config";
 import { parseSeoMeta } from "@/utils/parseSeoMeta";
+import { fetchApi } from "@/utils/apiFetch";
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const [optsRes, pagesRes] = await Promise.all([
-      fetch(`${API_URL}/options`, { next: { revalidate: 60 } }),
-      fetch(`${API_URL}/pages?slug=home`, { next: { revalidate: 60 } })
+    const [options, pages] = await Promise.all([
+      fetchApi('/options'),
+      fetchApi('/pages?slug=home')
     ]);
-
-    const optsJson = await optsRes.json();
-    const pagesJson = await pagesRes.json();
 
     let defaultTitle = "Best Kerala Tour Packages | WEGOMAP";
     let defaultDesc = "Experience the magic of God’s Own Country with WEGOMAP, your reliable Kerala travel partner.";
@@ -34,12 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
     let pageKeywords: string | undefined = undefined;
     let analyticsMeta: any = {};
 
-    if (optsJson.success && optsJson.data) {
-      const titleOpt = optsJson.data.find((o: any) => o.key === 'site_title');
-      const favOpt = optsJson.data.find((o: any) => o.key === 'site_favicon');
-      const descOpt = optsJson.data.find((o: any) => o.key === 'site_description');
-      const keysOpt = optsJson.data.find((o: any) => o.key === 'site_keywords');
-      const scriptOpt = optsJson.data.find((o: any) => o.key === 'analytics_script');
+    if (options) {
+      const titleOpt = options.find((o: any) => o.key === 'site_title');
+      const favOpt = options.find((o: any) => o.key === 'site_favicon');
+      const descOpt = options.find((o: any) => o.key === 'site_description');
+      const keysOpt = options.find((o: any) => o.key === 'site_keywords');
+      const scriptOpt = options.find((o: any) => o.key === 'analytics_script');
 
       if (titleOpt?.value) defaultTitle = titleOpt.value;
       if (descOpt?.value) defaultDesc = descOpt.value;
@@ -54,8 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // Try to get specific 'home' page SEO overrides
     let canonicalUrl: string | undefined = undefined;
     let parsedHomeMeta: ReturnType<typeof parseSeoMeta> = {};
-    if (pagesJson.success && pagesJson.data) {
-      const homePage = pagesJson.data.find((p: any) => p.slug === 'home');
+    if (pages) {
+      const homePage = pages.find((p: any) => p.slug === 'home');
       if (homePage) {
         if (homePage.seo_title) defaultTitle = homePage.seo_title;
         if (homePage.seo_description) {
@@ -152,17 +150,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let analyticsScript = '';
-  try {
-    const res = await fetch(`${API_URL}/options`, { next: { revalidate: 60 } });
-    const json = await res.json();
-    if (json.success && json.data) {
-      const scriptOpt = json.data.find((o: any) => o.key === 'analytics_script');
-      if (scriptOpt?.value) analyticsScript = scriptOpt.value;
-    }
-  } catch (err) {
-    console.error("Failed to load tracking scripts:", err);
-  }
+  const options = await fetchApi('/options');
+  const analyticsScript: string = options?.find((o: any) => o.key === 'analytics_script')?.value || '';
 
   return (
     <html lang="en" data-scroll-behavior="smooth">

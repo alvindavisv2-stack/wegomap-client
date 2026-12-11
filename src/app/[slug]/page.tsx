@@ -8,6 +8,7 @@ import LandingPageWrapper from './LandingPageWrapper';
 import { redirect } from 'next/navigation';
 import parse from 'html-react-parser';
 import { parseSeoMeta } from '@/utils/parseSeoMeta';
+import { fetchApi } from '@/utils/apiFetch';
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -18,64 +19,38 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const staticMeta = categoryData[slug];
 
-    try {
-        const [catRes, pageRes, optsRes] = await Promise.all([
-            fetch(`${API_URL}/categories/slug/${slug}`, { next: { revalidate: 60 } }),
-            fetch(`${API_URL}/pages?slug=${slug}`),
-            fetch(`${API_URL}/options`)
-        ]);
+    const [cat, pages, options] = await Promise.all([
+        fetchApi(`/categories/slug/${slug}`),
+        fetchApi(`/pages?slug=${slug}`),
+        fetchApi('/options'),
+    ]);
+    const globalKeywords: string | undefined = options?.find((o: any) => o.key === 'site_keywords')?.value || undefined;
 
-        let globalKeywords = undefined;
-        if (optsRes.ok) {
-            const optsJson = await optsRes.json();
-            if (optsJson.success && optsJson.data) {
-                const keysOpt = optsJson.data.find((o: any) => o.key === 'site_keywords');
-                if (keysOpt?.value) globalKeywords = keysOpt.value;
-            }
-        }
+    // 1. Category resolved from the CMS/API — its SEO fields take priority,
+    // falling back to the static categoryData entry only if the CMS field is empty.
+    if (cat) {
+        const canonicalUrl = cat.canonical || undefined;
+        return {
+            title: cat.seo_title || staticMeta?.seoTitle || cat.title || `${cat.name} | WEGOMAP`,
+            description: cat.seo_description || staticMeta?.seoMeta || cat.description?.substring(0, 160),
+            keywords: globalKeywords || staticMeta?.seoKeys,
+            alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
+        };
+    }
 
-        const catJson = await catRes.json();
-        if (catJson.success && catJson.data) {
-            // 1. Category resolved from the CMS/API — its SEO fields take priority,
-            // falling back to the static categoryData entry only if the CMS field is empty.
-            const cat = catJson.data;
-            const canonicalUrl = cat.canonical || undefined;
-            return {
-                title: cat.seo_title || staticMeta?.seoTitle || cat.title || `${cat.name} | WEGOMAP`,
-                description: cat.seo_description || staticMeta?.seoMeta || cat.description?.substring(0, 160),
-                keywords: globalKeywords || staticMeta?.seoKeys,
-                alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
-            };
-        }
-
-        // 1b. No matching category in the CMS/API — fall back to the static entry, if any.
-        if (staticMeta) {
-            return {
-                title: staticMeta.seoTitle || staticMeta.title,
-                description: staticMeta.seoMeta || staticMeta.subtitle,
-                keywords: staticMeta.seoKeys,
-            };
-        }
-
-        // 2. Check if it's a Landing Page
-        const pageJson = await pageRes.json();
-        if (pageJson.success && pageJson.data) {
-            const page = pageJson.data.find((p: any) => p.slug === slug && p.isCampaign);
-            if (page) {
-                const parsedMeta = page.seo_meta ? parseSeoMeta(page.seo_meta) : {};
-                const canonicalUrl = page.seo_canonical || parsedMeta.alternates?.canonical || undefined;
-                return {
-                    title: page.seo_title || page.title,
-                    description: page.seo_description || page.description?.substring(0, 160),
-                    keywords: page.seo_keys || globalKeywords,
-                    alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
-                    other: parsedMeta.other,
-                    openGraph: parsedMeta.openGraph as any,
-                };
-            }
-        }
-    } catch (e) {
-        console.error("Meta fetch error at root [slug]:", e);
+    // 2. Check if it's a Landing Page (only when there is no static entry)
+    const page = !staticMeta && pages?.find((p: any) => p.slug === slug && p.isCampaign);
+    if (page) {
+        const parsedMeta = page.seo_meta ? parseSeoMeta(page.seo_meta) : {};
+        const canonicalUrl = page.seo_canonical || parsedMeta.alternates?.canonical || undefined;
+        return {
+            title: page.seo_title || page.title,
+            description: page.seo_description || page.description?.substring(0, 160),
+            keywords: page.seo_keys || globalKeywords,
+            alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
+            other: parsedMeta.other,
+            openGraph: parsedMeta.openGraph as any,
+        };
     }
 
     if (staticMeta) {

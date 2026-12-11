@@ -8,6 +8,7 @@ import TourDetailView from '@/components/TourDetail/TourDetailView';
 import { redirect } from 'next/navigation';
 import parse from 'html-react-parser';
 import { parseSeoMeta } from '@/utils/parseSeoMeta';
+import { fetchApi } from '@/utils/apiFetch';
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -27,39 +28,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
     
     // Check API for Package data
-    try {
-        const res = await fetch(`${API_URL}/packages/slug/${slug}`, { next: { revalidate: 60 } });
-        const json = await res.json();
-        const p = json.data;
-        
-        if (json.success && p) {
-            // Parse the other_meta field (arbitrary HTML meta tags)
-            const parsedOtherMeta = p.other_meta ? parseSeoMeta(p.other_meta) : {};
+    const p = await fetchApi(`/packages/slug/${slug}`);
 
-            // Determine canonical: explicit field first, then from other_meta
-            const canonicalUrl = p.canonical || parsedOtherMeta.alternates?.canonical || undefined;
+    if (p) {
+        // Parse the other_meta field (arbitrary HTML meta tags)
+        const parsedOtherMeta = p.other_meta ? parseSeoMeta(p.other_meta) : {};
 
-            return {
-                title: p.seo_title || `${p.title} | WEGOMAP`,
-                description: p.seo_description || p.description?.substring(0, 160),
-                keywords: p.seo_keys || 'kerala, travel, package, holiday',
-                openGraph: {
-                    title: p.seo_title || p.title,
-                    description: p.seo_description || p.description,
-                    images: [p.image].filter(Boolean),
-                    ...((parsedOtherMeta.openGraph as any) || {}),
-                },
-                alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
-                other: parsedOtherMeta.other,
-            };
-        }
+        // Determine canonical: explicit field first, then from other_meta
+        const canonicalUrl = p.canonical || parsedOtherMeta.alternates?.canonical || undefined;
 
-
-    } catch (e) {
-        console.error("Meta fetch error:", e);
+        return {
+            title: p.seo_title || `${p.title} | WEGOMAP`,
+            description: p.seo_description || p.description?.substring(0, 160),
+            keywords: p.seo_keys || 'kerala, travel, package, holiday',
+            openGraph: {
+                title: p.seo_title || p.title,
+                description: p.seo_description || p.description,
+                images: [p.image].filter(Boolean),
+                ...((parsedOtherMeta.openGraph as any) || {}),
+            },
+            alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
+            other: parsedOtherMeta.other,
+        };
     }
-
-
 
     return {
         title: 'Tour Packages | WEGOMAP',
