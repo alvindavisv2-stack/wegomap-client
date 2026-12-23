@@ -92,14 +92,16 @@ export default function StaticLandingPage({
                         <div className="lpDestGrid">
                             {destinations.map((d) => {
                                 const photo = (
-                                    <div className="lpDestImage">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img src={d.image.startsWith("/assets/") ? d.image : getImageUrl(d.image)} alt={`${d.name} tour packages`} loading="lazy" />
+                                    <>
+                                        <div className="lpDestImage">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={d.image.startsWith("/assets/") ? d.image : getImageUrl(d.image)} alt={`${d.name} tour packages`} loading="lazy" />
+                                        </div>
                                         <div className="lpDestInfo">
                                             <h3 className="lpDestName">{d.name}</h3>
                                             {d.tag && <span className="lpDestTag">{d.tag}</span>}
                                         </div>
-                                    </div>
+                                    </>
                                 );
                                 return (
                                     <div key={d.name} className="lpDestCard">

@@ -112,7 +112,8 @@
         }
 
         @media (max-width: 479px) {
-            gap: 0.75rem;
+            grid-template-columns: 1fr;
+            gap: 1rem;
         }
     }
 
@@ -214,41 +215,102 @@
         }
     }
 
-    // Phones: two taller portrait cards; name and label sit above a full-width Enquire button
+    // Phones: one card per row. The photo sits on top; name, label and an Enquire button
+    // sit in a white section below it instead of over the photo.
     @media (max-width: 479px) {
         .lpDestCard {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
             border-radius: 1.1rem;
+
+            > a {
+                display: flex;
+                flex-direction: column;
+            }
         }
 
         .lpDestImage {
-            aspect-ratio: 5 / 6;
+            aspect-ratio: 16 / 9;
 
             &::after {
-                background: linear-gradient(180deg, transparent 30%, rgba(15, 23, 42, 0.85) 100%);
+                display: none;
             }
         }
 
         .lpDestInfo {
-            left: 0.7rem;
-            right: 0.7rem;
-            bottom: 3.6rem;
+            position: static;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            min-height: 4rem;
+            padding: 0.6rem 8rem 0.6rem 1rem;
         }
 
         .lpDestName {
             font-size: 1.3rem;
+            color: #0f172a;
+            text-shadow: none;
         }
 
+        // Label sits on the top-left corner of the photo (the card is the positioned parent)
         .lpDestTag {
-            font-size: 0.8rem;
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            padding: 0.3rem 0.7rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #0f172a;
         }
 
+        // Small pill button at the right of the name row
         .lpDestBtn {
-            left: 0.5rem;
-            right: 0.5rem;
-            bottom: 0.5rem;
+            right: 0.9rem;
+            bottom: 0.95rem;
+            left: auto;
+            gap: 0.2rem;
+            padding: 0 0.6rem 0 0.9rem;
+            height: 34px;
+            border-radius: 9999px;
+            background: $primaryColor;
+            color: #fff;
+            font-size: 0.8125rem;
+            box-shadow: none;
+
+            &:hover {
+                background: #000;
+            }
+        }
+
+    }
+}
+
+// Landing pages on phones: the banner's Enquire Now and WhatsApp buttons share one row
+@media (max-width: 767px) {
+    body:has(.lpHeader) .pageBanner .pageBannerContent .pageBannerActions {
+        flex-wrap: nowrap;
+        gap: 0.6rem;
+        width: 100%;
+        max-width: 26rem;
+        margin-left: auto;
+        margin-right: auto;
+
+        .bannerEnquireBtn,
+        .bannerWhatsappBtn {
+            flex: 1 1 0;
+            min-width: 0;
             justify-content: center;
-            padding: 0.65rem 0.5rem;
-            font-size: 0.875rem;
+            gap: 0.4rem;
+            height: 48px;
+            padding: 0 0.5rem !important;
+            font-size: 10px !important;
+            letter-spacing: 0.08em !important;
+            white-space: nowrap;
         }
     }
 }
