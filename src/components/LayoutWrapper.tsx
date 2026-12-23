@@ -22,7 +22,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     const isStaticLandingPage = pathname?.startsWith('/trips/');
     // The chat opens with this text on landing pages
     const landingWhatsappMessage = isStaticLandingPage
-        ? `Hi, I just visited your website. I am interested in Kerala ${pathname?.includes('honeymoon') ? 'honeymoon' : 'tour'} packages`
+        ? `Hi, I just visited your website. I am interested in ${pathname?.includes('honeymoon') ? 'Kerala honeymoon' : pathname?.includes('goa') ? 'Goa tour' : pathname?.includes('kashmir') ? 'Kashmir holiday' : pathname?.includes('manali') ? 'Manali tour' : pathname?.includes('rajasthan') ? 'Rajasthan tour' : pathname?.includes('thailand') ? 'Thailand tour' : pathname?.includes('dubai') ? 'Dubai tour' : pathname?.includes('malaysia') ? 'Malaysia tour' : pathname?.includes('domestic') ? 'domestic tour' : pathname?.includes('international') ? 'international tour' : 'Kerala tour'} packages`
         : '';
     const showLayout = !isAuthPage && !isAdminPage && !isStaticLandingPage && !hideLayout;
 
