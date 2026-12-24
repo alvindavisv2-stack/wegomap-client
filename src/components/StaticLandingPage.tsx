@@ -26,6 +26,8 @@ export interface StaticLandingPageProps {
     /** Destination cards (photo + name + Enquire Now). Photos under /assets/ are used as they are, others are resolved with getImageUrl; href (optional) makes the photo open that page. */
     destinations?: { name: string; image: string; enquiryName?: string; href?: string; tag?: string }[];
     destinationsHeading?: string;
+    /** Hide the banner / hero at the top of the page (the page title stays in the HTML as a hidden h1) */
+    hideBanner?: boolean;
 }
 
 export default function StaticLandingPage({
@@ -42,6 +44,7 @@ export default function StaticLandingPage({
     whatsappMessage,
     destinations = [],
     destinationsHeading = 'Popular Destinations',
+    hideBanner = false,
 }: StaticLandingPageProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPackage, setSelectedPackage] = useState('');
@@ -52,7 +55,7 @@ export default function StaticLandingPage({
     };
 
     return (
-        <div className="tourCatPage">
+        <div className={`tourCatPage${hideBanner ? ' lpNoBanner' : ''}`}>
             {staticLanding && (
                 <header className="lpHeader">
                     <div className="lpHeaderInner homeContainer">
@@ -65,22 +68,26 @@ export default function StaticLandingPage({
                 </header>
             )}
 
-            {/* ── Banner / Hero ── */}
-            <DynamicPageBanner
-                fallbackTitle={title}
-                fallbackSubtitle={subtitle}
-                fallbackPreTitle={preTitle}
-                fallbackImage={getImageUrl(bannerImage)}
-                breadcrumbs={[{ label: title }]}
-                variant="large"
-                centered={true}
-                showEnquire={true}
-                onEnquire={() => handleQuickPlan(`Category: ${title}`)}
-                hideBreadcrumbs={staticLanding}
-                whatsappNumber={staticLanding ? whatsappNumber : undefined}
-                whatsappMessage={staticLanding ? whatsappMessage : undefined}
-                skipApiFetch={staticLanding}
-            />
+            {/* ── Banner / Hero (hidden with the hideBanner prop) ── */}
+            {hideBanner ? (
+                <h1 className="sr-only">{title}</h1>
+            ) : (
+                <DynamicPageBanner
+                    fallbackTitle={title}
+                    fallbackSubtitle={subtitle}
+                    fallbackPreTitle={preTitle}
+                    fallbackImage={getImageUrl(bannerImage)}
+                    breadcrumbs={[{ label: title }]}
+                    variant="large"
+                    centered={true}
+                    showEnquire={true}
+                    onEnquire={() => handleQuickPlan(`Category: ${title}`)}
+                    hideBreadcrumbs={staticLanding}
+                    whatsappNumber={staticLanding ? whatsappNumber : undefined}
+                    whatsappMessage={staticLanding ? whatsappMessage : undefined}
+                    skipApiFetch={staticLanding}
+                />
+            )}
 
             {/* ── Destination cards (optional): photo, name and an Enquire Now button, no links ── */}
             {destinations.length > 0 && (

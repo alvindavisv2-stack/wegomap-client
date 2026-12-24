@@ -14,10 +14,12 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 56px;
+        height: 68px;
+        padding-top: 0.5rem; // extra room above the logo on phones
 
         @media (min-width: 768px) {
             height: 85px;
+            padding-top: 0;
         }
     }
 
@@ -313,5 +315,21 @@
             letter-spacing: 0.08em !important;
             white-space: nowrap;
         }
+    }
+}
+
+// The header is 12px taller on phones, so move the banner down by the same amount
+@media (max-width: 767px) {
+    body:has(.lpHeader) .pageBanner {
+        margin-top: 68px;
+    }
+}
+
+// No banner: leave room for the fixed header so the first section is not hidden under it
+.tourCatPage.lpNoBanner {
+    padding-top: 68px;
+
+    @media (min-width: 768px) {
+        padding-top: 85px;
     }
 }

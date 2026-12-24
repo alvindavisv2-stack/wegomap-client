@@ -74,6 +74,7 @@ export default async function InternationalTourPackagesLandingPage() {
     return (
         <StaticLandingPage
             staticLanding
+            hideBanner
             logo={logo}
             whatsappNumber={whatsappNumber || undefined}
             phoneNumber={phoneNumber || undefined}
